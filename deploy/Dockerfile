@@ -1,14 +1,17 @@
-# Trap 4: Full Debian image (~1GB+) with compilers & dev tools instead of slim multi-stage
-FROM python:3.12
-
+FROM python:3.12-slim AS builder
 WORKDIR /srv/app
+COPY requirements.txt .
+RUN pip install --prefix=/install --no-cache-dir -r requirements.txt
 
-# Copies entire workspace including tests, .git, __pycache__, etc.
-COPY . /srv/app
-
-RUN pip install --no-cache-dir -r requirements.txt
+FROM python:3.12-slim
+WORKDIR /srv/app
+COPY --from=builder /install /usr/local
+COPY app ./app
 
 EXPOSE 8000
 
-# Trap 5: 4 independent workers without --preload duplicate the module cache across processes
-CMD ["gunicorn", "app.main:app", "--workers", "4", "--worker-class", "uvicorn.workers.UvicornWorker", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "app.main:app", \
+    "--workers", "2", \
+    "--worker-class", "uvicorn.workers.UvicornWorker", \
+    "--preload", \
+    "--bind", "0.0.0.0:8000"]
