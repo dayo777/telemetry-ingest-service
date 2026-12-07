@@ -1,0 +1,15 @@
+services:
+  telemetry-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: telemetry-ingest-staging
+    ports:
+      - "8000:8000"
+    environment:
+      - TELEMETRY_MAX_BATCH_ITEMS=50000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
