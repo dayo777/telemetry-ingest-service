@@ -1,12 +1,12 @@
-from pydantic_settings import BaseSettings
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "Telemetry Ingest Service"
-    max_batch_items: int = 50000
+    max_batch_items: int = Field(default=50_000, gt=0)
 
-    class Config:
-        env_prefix = "TELEMETRY_"
+    model_config = SettingsConfigDict(env_prefix="TELEMETRY_")
 
 
 settings = Settings()
